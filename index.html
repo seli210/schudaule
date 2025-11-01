@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول المهام الأسبوعي 🚀</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary-color: #ffcc00; /* أصفر ذهبي */
+  --primary-hover: #e6b800;
+  --bg-color: #0e0e0e; /* أسود داكن جداً */
+  --surface-color: #111; /* أسود داكن */
+  --surface-light: #1a1a1a;
+  --text-color: #fff;
+  --text-secondary: #aaa;
+  --border-color: #222;
+  --slider-track: #333;
+}
+
+body {
+  font-family: "Cairo", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--primary-color);
+  text-align: center;
+  padding: 20px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-size: 2.2em;
+}
+
+/* --- شريط التقدم الكلي --- */
+.total-progress-section {
+  width: 90%;
+  max-width: 600px;
+  margin: 20px auto;
+  text-align: right;
+}
+.total-progress-section label {
+  font-size: 1.1em;
+  margin-bottom: 8px;
+  display: block;
+  color: var(--text-color);
+}
+.progress-container {
+  width: 100%;
+  background-color: var(--slider-track);
+  border-radius: 10px;
+  margin: 5px auto;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+}
+.progress-bar {
+  height: 12px;
+  border-radius: 10px;
+  background-color: var(--primary-color);
+  width: 0%;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 10px var(--primary-color);
+}
+
+/* --- الأزرار --- */
+.controls {
+  margin-bottom: 20px;
+}
+button {
+  background-color: var(--primary-color);
+  border: none;
+  color: #000;
+  padding: 10px 20px;
+  margin: 5px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-family: "Cairo", sans-serif;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover { 
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+/* --- الجدول --- */
+table {
+  width: 95%;
+  margin: 30px auto;
+  border-collapse: collapse;
+  background-color: var(--surface-color);
+  box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+  border-radius: 10px;
+  overflow: hidden;
+}
+th, td {
+  border: 1px solid var(--border-color);
+  padding: 12px;
+  text-align: center;
+  color: var(--text-color);
+  min-width: 50px;
+}
+th {
+  background-color: var(--surface-light);
+  font-size: 1.1em;
+}
+
+/* خلية قابلة للتعديل */
+[contenteditable="true"] {
+  min-height: 20px;
+  outline: none;
+  background-color: #222;
+  border-radius: 4px;
+  padding: 5px;
+  transition: background-color 0.3s;
+}
+[contenteditable="true"]:focus {
+  background-color: #333;
+  box-shadow: 0 0 10px var(--primary-color);
+}
+
+textarea {
+  background: #222;
+  color: var(--text-color);
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 8px;
+  width: 100%;
+  resize: vertical;
+  min-height: 40px;
+  box-sizing: border-box;
+  outline: none;
+}
+textarea:focus {
+  border-color: var(--primary-color);
+}
+
+/* --- سلايدر التقييم الجديد --- */
+.rating-slider-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: ltr;
+}
+.rating-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80%;
+  height: 8px;
+  background: linear-gradient(to right, var(--primary-color) 0%, var(--primary-color) var(--value, 0%), var(--slider-track) var(--value, 0%), var(--slider-track) 100%);
+  border-radius: 5px;
+  outline: none;
+  transition: background 0.3s;
+}
+/* Thumb (المقبض) */
+.rating-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 5px var(--primary-color);
+}
+.rating-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.rating-value {
+  color: var(--primary-color);
+  font-weight: bold;
+  margin-left: 10px;
+  width: 40px;
+}
+
+/* --- أزرار الإجراءات (حذف وسحب) --- */
+.actions-cell {
+  width: 100px;
+}
+.delete-btn, .drag-handle {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.5em;
+  cursor: pointer;
+  padding: 5px;
+  transition: color 0.3s, transform 0.3s;
+}
+.delete-btn:hover {
+  color: #ff4d4d; /* أحمر */
+  transform: scale(1.2);
+}
+.drag-handle {
+  cursor: grab;
+}
+.drag-handle:hover {
+  color: var(--primary-color);
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+/* ستايل الصف أثناء السحب */
+tr.dragging {
+  opacity: 0.5;
+  background: var(--surface-light);
+}
+
+/* --- شاشة التأكيد (Modal) --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: none; /* مخفي افتراضياً */
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.modal-box {
+  background: var(--surface-color);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 20px var(--primary-color);
+  text-align: center;
+  border: 1px solid var(--primary-color);
+}
+.modal-box p {
+  font-size: 1.2em;
+  color: var(--text-color);
+  margin-bottom: 25px;
+}
+.modal-buttons button {
+  width: 100px;
+}
+#modal-confirm {
+  background-color: #ff4d4d;
+  color: var(--text-color);
+}
+#modal-confirm:hover {
+  background-color: #cc0000;
+}
+#modal-cancel {
+  background-color: #555;
+  color: var(--text-color);
+}
+#modal-cancel:hover {
+  background-color: #777;
+}
+
+</style>
+</head>
+<body>
+
+<h1>🚀 جدول المهام الأسبوعي</h1>
+
+<!-- شريط التقدم الكلي -->
+<div class="total-progress-section">
+  <label for="total-progress">مستوى الإنجاز الكلي</label>
+  <div class="progress-container" id="total-progress">
+    <div class="progress-bar" id="total-progress-bar"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button onclick="addTask()">➕ إضافة مهمة جديدة</button>
+  <button onclick="resetTable()">🔁 إعادة ضبط الجدول</button>
+  <button onclick="window.print()">🖨️ طباعة الجدول</button>
+</div>
+
+<table id="taskTable">
+  <thead>
+    <tr>
+      <th>المهمة</th>
+      <th>السبت</th>
+      <th>الأحد</th>
+      <th>الاثنين</th>
+      <th>الثلاثاء</th>
+      <th>الأربعاء</th>
+      <th>الخميس</th>
+      <th>الجمعة</th>
+      <th>نسبة الإنجاز</th>
+      <th>ملاحظات</th>
+      <th>تقييم</th>
+      <th>إجراءات</th>
+    </tr>
+  </thead>
+  <!-- سيتم ملء المحتوى هنا بواسطة جافاسكريبت -->
+  <tbody></tbody>
+</table>
+
+<!-- شاشة التأكيد (Modal) -->
+<div id="confirmModal" class="modal-overlay">
+  <div class="modal-box">
+    <p id="modal-message">هل أنت متأكد؟</p>
+    <div class="modal-buttons">
+      <button id="modal-confirm">نعم</button>
+      <button id="modal-cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// --- المتغيرات العامة ---
+const tableBody = document.getElementById('taskTable').getElementsByTagName('tbody')[0];
+const modal = document.getElementById('confirmModal');
+const modalMessage = document.getElementById('modal-message');
+const modalConfirm = document.getElementById('modal-confirm');
+const modalCancel = document.getElementById('modal-cancel');
+const totalProgressBar = document.getElementById('total-progress-bar');
+let draggedRow = null;
+let modalCallback = null;
+
+// الاستماع لحدث تحميل الصفحة لبدء تحميل البيانات
+document.addEventListener('DOMContentLoaded', loadData);
+
+// --- وظائف شاشة التأكيد (Modal) ---
+function showConfirmModal(message, callback) {
+  modalMessage.textContent = message;
+  modalCallback = callback;
+  modal.style.display = 'flex';
+}
+
+function hideModal() {
+  modal.style.display = 'none';
+  modalCallback = null;
+}
+
+modalConfirm.onclick = () => {
+  if (modalCallback) {
+    modalCallback();
+  }
+  hideModal();
+};
+modalCancel.onclick = hideModal;
+
+// --- الوظائف الرئيسية ---
+function addTask() {
+  const task = prompt("ما هو اسم المهمة الجديدة؟", "مهمة جديدة");
+  if (task) {
+    const defaultData = {
+      task: task,
+      days: Array(7).fill(''),
+      notes: '',
+      rating: 0
+    };
+    const newRow = createRow(defaultData);
+    tableBody.appendChild(newRow);
+    saveData();
+    updateTotalProgress();
+  }
+}
+
+function resetTable() {
+  showConfirmModal("هل أنت متأكد من إعادة ضبط الجدول بالكامل؟ \nسيتم حذف جميع البيانات المحفوظة.", () => {
+    localStorage.removeItem('taskTableData');
+    location.reload();
+  });
+}
+
+// --- وظائف مساعدة (القلب النابض للتطبيق) ---
+
+/**
+ * ينشئ صف جديد (DOM element) بناءً على البيانات
+ */
+function createRow(data) {
+  const row = document.createElement('tr');
+  row.setAttribute('draggable', 'true'); // لجعل الصف قابل للسحب
+
+  // 1. خلية اسم المهمة
+  row.innerHTML = `<td contenteditable="true" class="task-cell">${data.task}</td>`;
+
+  // 2. خلايا الأيام
+  let filledDays = 0;
+  data.days.forEach(dayText => {
+    row.innerHTML += `<td contenteditable="true">${dayText}</td>`;
+    if (dayText.trim() !== '') {
+      filledDays++;
+    }
+  });
+
+  // 3. خلية شريط التقدم
+  const progressPercent = (filledDays / 7) * 100;
+  row.innerHTML += `
+    <td>
+      <div class="progress-container">
+        <div class="progress-bar" style="width: ${progressPercent}%;"></div>
+      </div>
+    </td>
+  `;
+
+  // 4. خلية الملاحظات
+  row.innerHTML += `
+    <td><textarea placeholder="ملاحظاتك هنا...">${data.notes}</textarea></td>
+  `;
+
+  // 5. خلية التقييم (سلايدر)
+  const sliderValue = data.rating || 0;
+  row.innerHTML += `
+    <td>
+      <div class="rating-slider-container">
+        <input type="range" min="0" max="100" value="${sliderValue}" class="rating-slider" style="--value: ${sliderValue}%;">
+        <span class="rating-value">${sliderValue}%</span>
+      </div>
+    </td>
+  `;
+  
+  // 6. خلية الإجراءات (سحب وحذف)
+  row.innerHTML += `
+    <td class="actions-cell">
+      <button class="drag-handle" title="اسحب للترتيب">↕️</button>
+      <button class="delete-btn" title="حذف المهمة">🗑️</button>
+    </td>
+  `;
+  
+  return row;
+}
+
+/**
+ * يحسب ويحدث شريط التقدم لصف معين
+ */
+function updateProgress(row) {
+  const dayCells = row.querySelectorAll('[contenteditable="true"]:not(.task-cell)');
+  let filledDays = 0;
+  dayCells.forEach(cell => {
+    if (cell.textContent.trim() !== '') {
+      filledDays++;
+    }
+  });
+  
+  const progressPercent = (filledDays / 7) * 100;
+  const progressBar = row.querySelector('.progress-bar');
+  if (progressBar) {
+    progressBar.style.width = progressPercent + '%';
+  }
+  updateTotalProgress(); // تحديث الشريط الكلي
+}
+
+/**
+ * يحسب ويحدث شريط التقدم الكلي
+ */
+function updateTotalProgress() {
+  const allProgressBars = tableBody.querySelectorAll('.progress-bar');
+  if (allProgressBars.length === 0) {
+    totalProgressBar.style.width = '0%';
+    return;
+  }
+  
+  let totalPercent = 0;
+  allProgressBars.forEach(bar => {
+    totalPercent += parseFloat(bar.style.width) || 0;
+  });
+  
+  const averagePercent = totalPercent / allProgressBars.length;
+  totalProgressBar.style.width = averagePercent + '%';
+}
+
+// --- وظائف حفظ وتحميل البيانات ---
+
+function saveData() {
+  const data = [];
+  const rows = tableBody.rows;
+  
+  for (const row of rows) {
+    const task = row.cells[0].textContent;
+    const days = [];
+    for (let i = 1; i <= 7; i++) {
+      days.push(row.cells[i].textContent);
+    }
+    const notes = row.querySelector('textarea').value;
+    const rating = row.querySelector('.rating-slider').value;
+    
+    data.push({ task, days, notes, rating });
+  }
+  
+  localStorage.setItem('taskTableData', JSON.stringify(data));
+}
+
+function loadData() {
+  let savedData = JSON.parse(localStorage.getItem('taskTableData'));
+  
+  // إذا لم توجد بيانات محفوظة، قم بإنشاء الجدول الافتراضي
+  if (!savedData || savedData.length === 0) {
+    savedData = [
+      { task: 'مهمة 1 (مثال)', days: ['', 'مذاكرة', '', '', 'مراجعة', '', ''], notes: 'ملاحظات أولية', rating: 50 },
+      { task: 'مهمة 2 (مثال)', days: ['x', 'x', '', '', '', '', ''], notes: '', rating: 20 }
+    ];
+  }
+  
+  tableBody.innerHTML = '';
+  savedData.forEach(item => {
+    const row = createRow(item);
+    tableBody.appendChild(row);
+  });
+  
+  updateTotalProgress(); // تحديث الشريط الكلي بعد تحميل البيانات
+}
+
+// --- إضافة مستمعي الأحداث (Event Listeners) ---
+
+// مستمع واحد للجدول بالكامل لتحسين الأداء
+tableBody.addEventListener('input', (e) => {
+  const target = e.target;
+  
+  // إذا كان التغيير في سلايدر التقييم
+  if (target.matches('.rating-slider')) {
+    const value = target.value;
+    // تحديث النسبة المئوية بجانب السلايدر
+    target.nextElementSibling.textContent = `${value}%`;
+    // تحديث لون التعبئة للسلايدر
+    target.style.setProperty('--value', `${value}%`);
+    saveData();
+  }
+  
+  // إذا كان التغيير في خانة الملاحظات
+  if (target.matches('textarea')) {
+    saveData();
+  }
+});
+
+// مستمع لـ 'blur' (عندما يخرج المستخدم من الخلية)
+tableBody.addEventListener('blur', (e) => {
+  if (e.target.matches('[contenteditable="true"]')) {
+    updateProgress(e.target.closest('tr'));
+    saveData();
+  }
+}, true);
+
+// مستمع لـ 'click' (لحذف الصف)
+tableBody.addEventListener('click', (e) => {
+  if (e.target.matches('.delete-btn')) {
+    const row = e.target.closest('tr');
+    const taskName = row.cells[0].textContent;
+    
+    showConfirmModal(`هل أنت متأكد من حذف مهمة: "${taskName}"؟`, () => {
+      row.remove();
+      saveData();
+      updateTotalProgress();
+    });
+  }
+});
+
+// --- مستمعي أحداث السحب والإفلات (Drag and Drop) ---
+
+tableBody.addEventListener('dragstart', (e) => {
+  // ابدأ السحب فقط إذا كان الهدف هو زر السحب
+  if (e.target.matches('.drag-handle')) {
+    draggedRow = e.target.closest('tr');
+    draggedRow.classList.add('dragging');
+    // إخفاء الزر أثناء السحب (اختياري)
+    e.target.style.opacity = 0.5;
+  } else {
+    // منع السحب من أي مكان آخر في الصف
+    e.preventDefault();
+  }
+});
+
+tableBody.addEventListener('dragend', (e) => {
+  if (draggedRow) {
+    draggedRow.classList.remove('dragging');
+    draggedRow = null;
+    // إعادة إظهار الزر
+    if (e.target.matches('.drag-handle')) {
+        e.target.style.opacity = 1;
+    }
+    saveData(); // حفظ الترتيب الجديد
+  }
+});
+
+tableBody.addEventListener('dragover', (e) => {
+  e.preventDefault(); // ضروري للسماح بالإفلات
+  if (!draggedRow) return;
+
+  const targetRow = e.target.closest('tr');
+  if (targetRow && targetRow !== draggedRow) {
+    // تحديد الموضع (قبل أو بعد الصف الهدف)
+    const rect = targetRow.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    
+    if (e.clientY < midY) {
+      tableBody.insertBefore(draggedRow, targetRow);
+    } else {
+      tableBody.insertBefore(draggedRow, targetRow.nextSibling);
+    }
+  }
+});
+
+</script>
+</body>
+</html>
